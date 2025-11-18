@@ -1,0 +1,25 @@
+make -C ta CROSS_COMPILE=""
+make[1]: Entering directory '/home/user/tls_tee_project/ta'
+Initial TA_DEV_KIT_DIR=/home/user/bin/link/export-ta_arm64
+mkdir -p ./
+echo "{" >dyn_list.tmp
+echo "__elf_phdr_info;" >>dyn_list.tmp
+echo "trace_ext_prefix;" >>dyn_list.tmp
+echo "trace_level;" >>dyn_list.tmp
+echo "ta_head;" >>dyn_list.tmp
+echo "};" >>dyn_list.tmp
+if cmp -s dyn_list dyn_list.tmp; then rm -f dyn_list.tmp; else true '  UPD     dyn_list'; mv dyn_list.tmp dyn_list; fi
+ld.bfd -e__ta_entry -pie -T ./ta.lds -Map=./12345678-1234-1234-1234-123456789012.map --sort-section=alignment -z max-page-size=4096  --as-needed   --dynamic-list ./dyn_list ./user_ta_header.o  -L/home/user/bin/link/export-ta_arm64/lib --start-group -lutils -lutee -lmbedtls -ldl --end-group /usr/lib/gcc/aarch64-linux-gnu/11/libgcc.a -lutils -o 12345678-1234-1234-1234-123456789012.elf
+ld.bfd: /home/user/bin/link/export-ta_arm64/lib/libutee.a(user_ta_entry.o): in function `init_instance':
+/home/user/phytium/phytium-optee/optee_os/lib/libutee/user_ta_entry.c:186: undefined reference to `TA_CreateEntryPoint'
+ld.bfd: /home/user/bin/link/export-ta_arm64/lib/libutee.a(user_ta_entry.o): in function `uninit_instance':
+/home/user/phytium/phytium-optee/optee_os/lib/libutee/user_ta_entry.c:192: undefined reference to `TA_DestroyEntryPoint'
+ld.bfd: /home/user/bin/link/export-ta_arm64/lib/libutee.a(user_ta_entry.o): in function `entry_open_session':
+/home/user/phytium/phytium-optee/optee_os/lib/libutee/user_ta_entry.c:345: undefined reference to `TA_OpenSessionEntryPoint'
+ld.bfd: /home/user/bin/link/export-ta_arm64/lib/libutee.a(user_ta_entry.o): in function `entry_close_session':
+/home/user/phytium/phytium-optee/optee_os/lib/libutee/user_ta_entry.c:362: undefined reference to `TA_CloseSessionEntryPoint'
+ld.bfd: /home/user/bin/link/export-ta_arm64/lib/libutee.a(user_ta_entry.o): in function `entry_invoke_command':
+/home/user/phytium/phytium-optee/optee_os/lib/libutee/user_ta_entry.c:382: undefined reference to `TA_InvokeCommandEntryPoint'
+make[1]: *** [/home/user/bin/link/export-ta_arm64/mk/link.mk:123: 12345678-1234-1234-1234-123456789012.elf] Error 1
+make[1]: Leaving directory '/home/user/tls_tee_project/ta'
+make: *** [Makefile:12: ta] Error 2

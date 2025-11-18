@@ -1,0 +1,79 @@
+# CMakeLists.txt
+cmake_minimum_required(VERSION 3.10)
+project(secure_tls_system C)
+
+# 设置编译选项
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+add_compile_options(-Wall -Wextra -Werror)
+
+# 查找必要的包
+find_package(OpenSSL REQUIRED)
+find_package(Threads REQUIRED)
+
+# TEE TA库
+add_library(tee_ta STATIC
+    src/ta/tls_ta.c
+)
+
+target_include_directories(tee_ta PRIVATE
+    ${OPTEE_OS_DIR}/out/arm/export-ta_arm64/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+# TLS客户端
+add_executable(tls_client
+    src/client/tls_client.c
+)
+
+target_include_directories(tls_client PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(tls_client
+    OpenSSL::SSL
+    OpenSSL::Crypto
+    teec
+    ${CMAKE_THREAD_LIBS_INIT}
+)
+
+# TLS服务器
+add_executable(tls_server
+    src/server/tls_server.c
+)
+
+target_include_directories(tls_server PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(tls_server
+    OpenSSL::SSL
+    OpenSSL::Crypto
+    ${CMAKE_THREAD_LIBS_INIT}
+)
+
+# 安装规则
+install(TARGETS tls_client tls_server
+    RUNTIME DESTINATION bin
+)
+
+# 项目结构:
+#
+# secure_tls_system/
+# ├── CMakeLists.txt
+# ├── include/
+# │   ├── tls_ta.h
+# │   ├── tls_client.h
+# │   └── tls_server.h
+# ├── src/
+# │   ├── ta/
+# │   │   └── tls_ta.c
+# │   ├── client/
+# │   │   └── tls_client.c
+# │   └── server/
+# │       └── tls_server.c
+# └── certs/
+    ├── ca.crt
+    ├── server.crt
+    ├── server.key
+    └── README.md
